@@ -27,7 +27,6 @@ async function initOwner() {
   });
   document.getElementById('labelTanggalOwner').textContent = `📅 ${teksTanggal}`;
 
-  // Isi dropdown daftar karyawan
   const { data: daftarBarber } = await supabaseClient
     .from('profiles')
     .select('id, nama')
@@ -50,7 +49,6 @@ async function muatLaporanOwner() {
   const filterId = document.getElementById('filterBarberSelect').value;
   const awalHariIni = getAwalHariIniISO();
 
-  // Tarik HANYA data mulai pukul 00:00 hari ini
   let query = supabaseClient
     .from('laporan_grup')
     .select('*')
@@ -65,7 +63,6 @@ async function muatLaporanOwner() {
   const stream = document.getElementById('ownerChatStream');
   stream.innerHTML = '';
 
-  // Simpan laporan paling akhir dari masing-masing karyawan hari ini agar tidak dobel
   const laporanTerakhirPerBarber = {};
 
   if (data && data.length > 0) {
@@ -103,7 +100,6 @@ async function muatLaporanOwner() {
     stream.innerHTML = `<div style="text-align:center; color:#8696a0; margin-top:30px; font-size:0.85rem;">Belum ada laporan masuk hari ini.</div>`;
   }
 
-  // Hitung gabungan akhir dari semua karyawan hari ini
   let gabunganSetoran = 0;
   let gabunganKepala = 0;
 

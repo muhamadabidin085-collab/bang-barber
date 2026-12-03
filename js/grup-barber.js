@@ -54,7 +54,6 @@ function updateLabelFoto() {
     document.getElementById('jumlahFoto').textContent = files.length;
 }
 
-// Parser cerdas untuk membaca angka di setiap baris & menghitung TOTAL otomatis
 function hitungOtomatisDariTeks(teksMentah) {
     const baris = teksMentah.split('\n');
     let totalPemasukan = 0;
@@ -71,7 +70,6 @@ function hitungOtomatisDariTeks(teksMentah) {
         komplen: '', catatan: ''
     };
 
-    // Fungsi ambil nominal rupiah terakhir di sebuah baris (misal "11 rp220.000" -> 220000, "styling 5.000" -> 5000)
     const ekstrakNominal = (str) => {
         const cocok = str.match(/(\d[\d.]*)\s*$/);
         if (!cocok) return 0;
@@ -127,7 +125,6 @@ function hitungOtomatisDariTeks(teksMentah) {
     });
 
     const totalBersih = totalPemasukan - totalPotongan;
-    // Jika baris TOTAL belum ada di teks, tambahkan otomatis di paling bawah
     if (!baris.some(l => l.toLowerCase().startsWith('total'))) {
         barisHasil.push(`TOTAL       : Rp.${totalBersih.toLocaleString('id-ID')}`);
     }
@@ -139,7 +136,6 @@ function hitungOtomatisDariTeks(teksMentah) {
     };
 }
 
-// Konversi foto ke Base64 ringan untuk preview langsung di chat
 async function bacaFotoKeBase64(fileList) {
     const hasil = [];
     for (let i = 0; i < fileList.length; i++) {
@@ -184,8 +180,8 @@ function renderPesanGrup(item) {
     stream.appendChild(row);
     stream.scrollTop = stream.scrollHeight;
 }
+
 async function muatSemuaChatGrup() {
-    // Query difilter khusus untuk user_id yang sedang login
     const { data } = await supabaseClient
         .from('laporan_grup')
         .select('*')
@@ -203,7 +199,6 @@ async function muatSemuaChatGrup() {
             laporanTerakhirTeks = item.teks_mentah;
         });
     } else {
-        // Jika belum ada laporan hari ini, otomatis siapkan template kosong di kotak ketik
         muatTemplateBaru();
     }
 }
@@ -261,6 +256,7 @@ async function initGrup() {
         .single();
 
     profilAktif = profil || { id: user.id, nama: 'Barber' };
+    document.getElementById('namaBarberHeader').textContent = `● ${profilAktif.nama} • Ruang Privat`;
     await muatSemuaChatGrup();
 }
 

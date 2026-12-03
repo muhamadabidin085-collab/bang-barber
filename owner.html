@@ -11,20 +11,18 @@
 
 <body class="grup-body">
 
-  <!-- HEADER OWNER -->
   <header class="grup-header">
     <div class="grup-info">
       <div class="grup-avatar" style="background:#f59e0b; color:#0b141a;">👑</div>
       <div class="grup-title">
         <h4>PANTAUAN OWNER</h4>
-        <span id="ringkasanOwnerTop">Total Omzet: Rp 0</span>
+        <span id="ringkasanOwnerTop">Gabungan Hari Ini: Rp 0</span>
       </div>
     </div>
     <button onclick="logout()"
       style="background:#2a3942; border:none; color:#f15c6d; padding:6px 10px; border-radius:8px; font-size:0.75rem; font-weight:700;">Keluar</button>
   </header>
 
-  <!-- FILTER PER KARYAWAN & TANGGAL -->
   <div class="pinned-bar" style="justify-content:space-between;">
     <span id="labelTanggalOwner" style="color:#00a884; font-weight:700;">Hari Ini</span>
     <select id="filterBarberSelect" onchange="muatLaporanOwner()"
@@ -33,19 +31,17 @@
     </select>
   </div>
 
-  <!-- KARTU RINGKASAN GABUNGAN HARI INI -->
-  <div class="wa-summary-bar" style="grid-template-columns: repeat(2, 1fr); padding: 10px 14px;">
+  <div class="wa-summary-bar">
     <div class="sum-item">
       <small>Total Kepala Hari Ini</small>
-      <strong id="ownerTotalKepala" style="color:#38bdf8; font-size:0.95rem;">0 Kepala</strong>
+      <strong id="ownerTotalKepala" style="color:#38bdf8;">0 Kepala</strong>
     </div>
     <div class="sum-item">
       <small>Total Setoran Hari Ini</small>
-      <strong id="ownerTotalSetoran" style="color:#f59e0b; font-size:0.95rem;">Rp 0</strong>
+      <strong id="ownerTotalSetoran" style="color:#f59e0b;">Rp 0</strong>
     </div>
   </div>
 
-  <!-- STREAM LAPORAN SEMUA KARYAWAN -->
   <main class="chat-stream" id="ownerChatStream"></main>
 
   <script src="js/supabase-config.js"></script>
