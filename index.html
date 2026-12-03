@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bang Barber — Potong Rambut & Gaya</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Banner Promo Dinamis -->
+  <div id="promo-banner" class="promo-banner hidden"></div>
+
+  <!-- Navigasi -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo" id="nav-nama-toko">BANG <span>BARBER</span></a>
+      <nav class="nav-links">
+        <a href="#layanan">Layanan</a>
+        <a href="#barber">Tim Barber</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#cek-booking">Cek Booking</a>
+        <a href="#booking">Booking</a>
+        <a href="login.html" class="btn-outline">Login Staf</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Beranda -->
+  <section class="hero">
+    <div class="container">
+      <h1 id="hero-tagline">Tampil Rapi & Percaya Diri di <span>Bang Barber</span></h1>
+      <p id="hero-deskripsi">Potongan presisi dengan suasana santai. Pilih layanan dan jadwalkan kedatanganmu tanpa perlu antre lama.</p>
+      <div class="hero-info">
+        <span id="hero-jam">🕒 Buka: 09.00 – 21.00 WIB</span>
+        <span id="hero-alamat">📍 Tegowangi, Kec. Plemahan, Kab. Kediri</span>
+      </div>
+      <a href="#booking" class="btn-primary">Booking Sekarang</a>
+    </div>
+  </section>
+
+  <!-- Layanan & Harga -->
+  <section id="layanan" class="section">
+    <div class="container">
+      <h2 class="section-title">Layanan & Harga</h2>
+      <p class="section-subtitle">Harga transparan yang diperbarui langsung oleh manajemen Bang Barber</p>
+      <div id="daftar-layanan" class="grid-cards">
+        <p>Memuat daftar layanan...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tim Barber -->
+  <section id="barber" class="section section-dark">
+    <div class="container">
+      <h2 class="section-title">Tim Barber Kami</h2>
+      <p class="section-subtitle">Pilih barber favoritmu saat melakukan pemesanan jadwal</p>
+      <div id="daftar-barber" class="grid-cards">
+        <p>Memuat tim barber...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeri Model Potongan -->
+  <section id="galeri" class="section">
+    <div class="container">
+      <h2 class="section-title">Galeri Model Potongan</h2>
+      <p class="section-subtitle">Inspirasi gaya rambut dan hasil potongan langsung dari Bang Barber</p>
+      <div id="daftar-galeri" class="grid-cards">
+        <p>Memuat galeri...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking & Cek Status -->
+  <section id="booking" class="section section-dark">
+    <div class="container" style="max-width: 680px;">
+      <h2 class="section-title">Form Booking Online</h2>
+      <p class="section-subtitle">Isi data di bawah ini untuk mengamankan jadwal potong rambutmu</p>
+
+      <form id="form-booking" class="form-box">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nama">Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="Contoh: Andi" required>
+          </div>
+          <div class="form-group">
+            <label for="no_wa">Nomor WhatsApp</label>
+            <input type="tel" id="no_wa" placeholder="Contoh: 081234567890" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pilih-layanan">Pilih Layanan</label>
+            <select id="pilih-layanan" required>
+              <option value="">-- Memuat Layanan --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pilih-barber">Pilih Barber</label>
+            <select id="pilih-barber">
+              <option value="">Bebas (Barber Tersedia)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tanggal">Tanggal Kedatangan</label>
+            <input type="date" id="tanggal" required>
+          </div>
+          <div class="form-group">
+            <label for="jam">Jam Kedatangan</label>
+            <input type="time" id="jam" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="catatan">Catatan Model Rambut (Opsional)</label>
+          <textarea id="catatan" rows="2" placeholder="Contoh: Ingin potongan samping tipis (Mid Fade)"></textarea>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn-primary btn-full">Kirim Booking</button>
+      </form>
+
+      <!-- Kotak Hasil Kode Booking -->
+      <div id="hasil-booking" class="booking-result hidden">
+        <h3>Booking Berhasil Dikirim!</h3>
+        <p>Simpan kode pemesanan di bawah ini untuk ditunjukkan kepada barber saat tiba:</p>
+        <div class="kode-box" id="kode-booking-tampil">BB-0000</div>
+        <p>Status saat ini: <span class="badge badge-warning">Menunggu konfirmasi</span></p>
+        <button type="button" class="btn-outline" style="margin-top: 14px;" onclick="resetFormBooking()">Buat Booking Lagi</button>
+      </div>
+
+      <!-- Cek Status Booking -->
+      <div id="cek-booking" class="form-box" style="margin-top: 36px;">
+        <h3 style="color: var(--accent); margin-bottom: 10px;">Cek Status Booking Kamu</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">Masukkan kode booking (contoh: BB-4821) untuk memantau konfirmasi jadwal.</p>
+        <div class="form-row">
+          <input type="text" id="input-cek-kode" placeholder="Masukkan kode booking...">
+          <button type="button" class="btn-primary" onclick="cekStatusBooking()">Cek Status</button>
+        </div>
+        <div id="hasil-cek-booking" style="margin-top: 14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p id="footer-info">&copy; 2026 Bang Barber. Sistem Pengelolaan Terintegrasi.</p>
+    </div>
+  </footer>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
