@@ -1,6 +1,6 @@
 // Ganti URL dan ANON KEY berikut dengan kredensial dari Project Settings -> API di Supabase
 const SUPABASE_URL = 'https://sjrhodhcefqnnsrcgihp.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_twxUdevLTcqNKrmGReJHrA_Q3s61QPp';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqcmhvZGhjZWZxbm5zcmNnaWhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjI5NTIsImV4cCI6MjExMTgzODk1Mn0.cDyqytpiuzvhTQ7nm5kuBzl5YQMU3G-EgT0KNolmiZM';
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
