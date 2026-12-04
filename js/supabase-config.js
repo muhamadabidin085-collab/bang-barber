@@ -1,0 +1,36 @@
+// Ganti URL dan ANON KEY berikut dengan kredensial dari Project Settings -> API di Supabase
+const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Helper Format Rupiah
+function formatRupiah(angka) {
+  if (angka === null || angka === undefined) return 'Rp0';
+  if (Number(angka) === 0) return 'Menyesuaikan';
+  return 'Rp' + Number(angka).toLocaleString('id-ID');
+}
+
+function formatRupiahStrict(angka) {
+  return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
+}
+
+function getHariIniISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now - offset).toISOString().split('T')[0];
+}
+
+function getBadgeStatus(status) {
+  const s = (status || '').toLowerCase();
+  if (s.includes('selesai') || s.includes('disetujui') || s.includes('lunas') || s.includes('hadir')) {
+    return `<span class="badge badge-success">${status}</span>`;
+  }
+  if (s.includes('dikonfirmasi') || s.includes('dikerjakan')) {
+    return `<span class="badge badge-info">${status}</span>`;
+  }
+  if (s.includes('batal') || s.includes('ditolak')) {
+    return `<span class="badge badge-danger">${status}</span>`;
+  }
+  return `<span class="badge badge-warning">${status}</span>`;
+}

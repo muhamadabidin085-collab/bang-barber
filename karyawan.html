@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Karyawan — Bang Barber</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Header Dashboard -->
+  <header class="dash-header">
+    <div class="container dash-topbar">
+      <div>
+        <span class="logo">BANG <span>BARBER</span></span>
+        <span class="badge badge-info" style="margin-left:8px;">Panel Karyawan</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span id="nama-karyawan-header" style="font-weight:600; color:var(--accent);">Memuat...</span>
+        <button class="btn-outline" onclick="logoutSistem()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:60px;">
+
+    <!-- Peringatan Sinkronisasi Offline -->
+    <div id="offline-banner" class="offline-alert hidden" style="margin-top:16px;">
+      <span>⚠️ Ada <strong id="jumlah-antrean-offline">0</strong> transaksi tersimpan lokal (belum terkirim ke database).</span>
+      <button class="btn-sm btn-warning" onclick="sinkronkanTransaksiOffline()">Kirim Sekarang</button>
+    </div>
+
+    <!-- Navigasi Tab Karyawan -->
+    <div class="dash-tabs">
+      <button class="tab-btn active" onclick="bukaTab('tab-ringkasan', this)">Ringkasan & Absen</button>
+      <button class="tab-btn" onclick="bukaTab('tab-kasir', this)">Kasir & Transaksi</button>
+      <button class="tab-btn" onclick="bukaTab('tab-booking', this)">Booking Pelanggan</button>
+      <button class="tab-btn" onclick="bukaTab('tab-laporan', this)">Laporan Harian</button>
+      <button class="tab-btn" onclick="bukaTab('tab-pengeluaran', this)">Pengeluaran</button>
+      <button class="tab-btn" onclick="bukaTab('tab-gaji', this)">Gaji & Komisi</button>
+      <button class="tab-btn" onclick="bukaTab('tab-izin', this)">Izin & Cuti</button>
+      <button class="tab-btn" onclick="bukaTab('tab-dokumentasi', this)">Dokumentasi</button>
+      <button class="tab-btn" onclick="bukaTab('tab-pesan', this)">Pesan Internal</button>
+    </div>
+
+    <!-- TAB 1: RINGKASAN & ABSENSI -->
+    <section id="tab-ringkasan" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Transaksi Saya Hari Ini</div>
+          <div class="kpi-value" id="kpi-transaksi">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Omzet Saya Hari Ini</div>
+          <div class="kpi-value" id="kpi-omzet">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pendapatan Komisi Hari Ini</div>
+          <div class="kpi-value" style="color:var(--success);" id="kpi-komisi">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Booking Menunggu</div>
+          <div class="kpi-value" style="color:var(--warning);" id="kpi-booking">0</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Absensi Harian -->
+        <div class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:10px;">Absensi Harian</h3>
+          <p id="status-absen-hari-ini" style="margin-bottom:14px; color:var(--text-muted);">Memeriksa status absensi...</p>
+          <div style="display:flex; gap:10px;">
+            <button id="btn-absen-masuk" class="btn-primary" onclick="absenMasuk()">Absen Masuk</button>
+            <button id="btn-absen-pulang" class="btn-outline" onclick="absenPulang()">Absen Pulang</button>
+          </div>
+        </div>
+
+        <!-- Pengumuman Owner -->
+        <div class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:10px;">Pengumuman Terbaru dari Owner</h3>
+          <div id="box-pengumuman-owner" style="color:var(--text-muted); font-size:0.92rem;">
+            Belum ada pengumuman terbaru.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KASIR & TRANSAKSI -->
+    <section id="tab-kasir" class="tab-panel">
+      <div class="form-row">
+        <form id="form-transaksi" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Input Transaksi Baru</h3>
+          <div class="form-group">
+            <label>Nama Pelanggan</label>
+            <input type="text" id="trx-pelanggan" placeholder="Contoh: Budi (atau Walk-in)" required>
+          </div>
+          <div class="form-group">
+            <label>Pilih Layanan (Bisa pilih lebih dari satu)</label>
+            <div id="checkbox-layanan-kasir" style="display:grid; gap:8px; background:var(--bg-input); padding:12px; border-radius:6px; border:1px solid var(--border);"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Total Harga (Rp)</label>
+              <input type="number" id="trx-harga" required>
+            </div>
+            <div class="form-group">
+              <label>Metode Pembayaran</label>
+              <select id="trx-metode">
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer">Transfer</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Simpan Transaksi</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Riwayat Transaksi Hari Ini</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pelanggan</th>
+                  <th>Layanan</th>
+                  <th>Total</th>
+                  <th>Komisi Saya</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-transaksi-hari-ini"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOOKING PELANGGAN -->
+    <section id="tab-booking" class="tab-panel">
+      <h3 style="color:var(--accent); margin-bottom:14px;">Daftar Booking Masuk</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Pelanggan & WA</th>
+              <th>Layanan</th>
+              <th>Jadwal</th>
+              <th>Catatan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-booking-karyawan"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: LAPORAN HARIAN -->
+    <section id="tab-laporan" class="tab-panel">
+      <div class="form-row">
+        <form id="form-laporan-harian" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:10px;">Kirim Laporan Harian ke Owner</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Angka omzet dan pengeluaran hari ini dihitung otomatis oleh sistem.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Total Pelanggan Hari Ini</label>
+              <input type="number" id="lap-pelanggan" readonly>
+            </div>
+            <div class="form-group">
+              <label>Total Omzet Hari Ini (Rp)</label>
+              <input type="number" id="lap-omzet" readonly>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Total Pengeluaran Hari Ini (Rp)</label>
+            <input type="number" id="lap-pengeluaran" readonly>
+          </div>
+          <div class="form-group">
+            <label>Keluhan Pelanggan</label>
+            <input type="text" id="lap-keluhan" value="Tidak ada">
+          </div>
+          <div class="form-group">
+            <label>Catatan Operasional</label>
+            <textarea id="lap-catatan" rows="3" placeholder="Contoh: Ramai pada sore hari, stok pomade menipis."></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Kirim Laporan Harian</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Riwayat Laporan Terkirim</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Omzet</th>
+                  <th>Status</th>
+                  <th>Catatan Owner</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-riwayat-laporan"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PENGELUARAN OPERASIONAL -->
+    <section id="tab-pengeluaran" class="tab-panel">
+      <div class="form-row">
+        <form id="form-pengeluaran" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Catat Pengeluaran Toko</h3>
+          <div class="form-group">
+            <label>Nama Barang / Kebutuhan</label>
+            <input type="text" id="exp-nama" placeholder="Contoh: Tisu wajah 2 pack" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Jumlah</label>
+              <input type="number" id="exp-jumlah" value="1" min="1" required>
+            </div>
+            <div class="form-group">
+              <label>Nominal Total (Rp)</label>
+              <input type="number" id="exp-nominal" placeholder="10000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Keterangan</label>
+            <input type="text" id="exp-ket" placeholder="Kebutuhan operasional toko">
+          </div>
+          <div class="form-group">
+            <label>Foto Bukti Nota (Opsional)</label>
+            <input type="file" id="exp-bukti" accept="image/*">
+          </div>
+          <button type="submit" class="btn-primary btn-full">Kirim Pengeluaran</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Status Pengeluaran Saya</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barang</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-pengeluaran-saya"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: GAJI & PENDAPATAN -->
+    <section id="tab-gaji" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Persentase Komisi Saya</div>
+          <div class="kpi-value" id="gaji-persen">50%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Komisi Terkumpul</div>
+          <div class="kpi-value" id="gaji-total">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sudah Dibayarkan Owner</div>
+          <div class="kpi-value" style="color:var(--success);" id="gaji-dibayar">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saldo Belum Dibayarkan</div>
+          <div class="kpi-value" style="color:var(--accent);" id="gaji-sisa">Rp0</div>
+        </div>
+      </div>
+      <h3 style="color:var(--accent); margin-bottom:12px;">Riwayat Pembayaran Gaji dari Owner</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal Bayar</th>
+              <th>Periode</th>
+              <th>Jumlah Dibayarkan</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-riwayat-gaji"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 7: IZIN & CUTI -->
+    <section id="tab-izin" class="tab-panel">
+      <div class="form-row">
+        <form id="form-izin" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Ajukan Izin / Cuti</h3>
+          <div class="form-group">
+            <label>Tanggal Izin</label>
+            <input type="date" id="izin-tanggal" required>
+          </div>
+          <div class="form-group">
+            <label>Durasi Waktu</label>
+            <select id="izin-waktu">
+              <option value="Seharian">Seharian</option>
+              <option value="Setengah Hari (Pagi)">Setengah Hari (Pagi)</option>
+              <option value="Setengah Hari (Sore)">Setengah Hari (Sore)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Alasan Izin</label>
+            <textarea id="izin-alasan" rows="3" placeholder="Contoh: Keperluan keluarga" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Kirim Pengajuan</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Riwayat Pengajuan Izin</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Waktu</th>
+                  <th>Alasan</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-izin-saya"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: DOKUMENTASI & PROMOSI -->
+    <section id="tab-dokumentasi" class="tab-panel">
+      <div class="form-row">
+        <form id="form-dokumentasi" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Upload Dokumentasi Hasil Potongan</h3>
+          <div class="form-group">
+            <label>Judul / Nama Model</label>
+            <input type="text" id="dok-judul" placeholder="Contoh: Mid Fade + Hair Styling" required>
+          </div>
+          <div class="form-group">
+            <label>Kategori Model</label>
+            <select id="dok-kategori">
+              <option value="Mid Fade">Mid Fade</option>
+              <option value="Low Fade">Low Fade</option>
+              <option value="Drop Fade">Drop Fade</option>
+              <option value="Burst Fade">Burst Fade</option>
+              <option value="Taper">Taper</option>
+              <option value="Mullet">Mullet</option>
+              <option value="Two Block">Two Block</option>
+              <option value="Textured Crop">Textured Crop</option>
+              <option value="Coloring / Bleaching">Coloring / Bleaching</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pilih Foto Hasil Potongan</label>
+            <input type="file" id="dok-file" accept="image/*" required>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Upload ke Arsip</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Arsip Dokumentasi Terkirim</h3>
+          <div id="grid-dokumentasi-saya" class="grid-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: PESAN INTERNAL -->
+    <section id="tab-pesan" class="tab-panel">
+      <div class="form-box" style="max-width:750px; margin:0 auto;">
+        <h3 style="color:var(--accent); margin-bottom:12px;">Komunikasi Internal Bang Barber</h3>
+        <div id="chat-container" class="chat-box"></div>
+        <form id="form-kirim-pesan" style="display:flex; gap:10px;">
+          <input type="text" id="input-pesan-internal" placeholder="Tulis pesan untuk Owner atau tim..." required>
+          <button type="submit" class="btn-primary">Kirim</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/karyawan.js"></script>
+</body>
+</html>

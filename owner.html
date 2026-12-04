@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Owner — Bang Barber</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header class="dash-header">
+    <div class="container dash-topbar">
+      <div>
+        <span class="logo">BANG <span>BARBER</span></span>
+        <span class="badge badge-warning" style="margin-left:8px;">Panel Owner</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <a href="index.html" target="_blank" class="btn-outline">Lihat Website</a>
+        <button class="btn-outline" onclick="logoutSistem()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:60px;">
+
+    <div class="dash-tabs">
+      <button class="tab-btn active" onclick="bukaTabOwner('own-ringkasan', this)">Ringkasan Usaha</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-karyawan', this)">Karyawan & Absensi</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-laporan', this)">Periksa Laporan & Nota</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-layanan', this)">Harga & Layanan</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-gaji', this)">Pengaturan Gaji</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-booking', this)">Semua Booking</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-galeri', this)">Arsip Dokumentasi</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-website', this)">Isi Website</button>
+      <button class="tab-btn" onclick="bukaTabOwner('own-pesan', this)">Pesan & Pengumuman</button>
+    </div>
+
+    <!-- TAB 1: RINGKASAN USAHA -->
+    <section id="own-ringkasan" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Omzet Hari Ini</div>
+          <div class="kpi-value" style="color:var(--accent);" id="own-kpi-omzet">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pelanggan Hari Ini</div>
+          <div class="kpi-value" id="own-kpi-pelanggan">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pengeluaran Hari Ini</div>
+          <div class="kpi-value" style="color:var(--danger);" id="own-kpi-pengeluaran">Rp0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Perkiraan Laba Bersih Hari Ini</div>
+          <div class="kpi-value" style="color:var(--success);" id="own-kpi-laba">Rp0</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:var(--accent);">Riwayat Transaksi Terbaru Seluruh Barber</h3>
+        <button class="btn-primary" onclick="unduhLaporanCSV()">Unduh Rekap Transaksi (CSV)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Barber</th>
+              <th>Pelanggan</th>
+              <th>Layanan</th>
+              <th>Total Harga</th>
+              <th>Bagian Barber</th>
+              <th>Bagian Owner</th>
+            </tr>
+          </thead>
+          <tbody id="own-tabel-transaksi"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENGELOLAAN KARYAWAN & ABSENSI -->
+    <section id="own-karyawan" class="tab-panel">
+      <div class="form-row">
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Daftar Tim Barber & Komisi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Jabatan</th>
+                  <th>Komisi (%)</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="own-tabel-karyawan"></tbody>
+            </table>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:10px;">
+            *Untuk menambah akun login karyawan baru, buat user di Supabase Authentication lalu daftarkan UID-nya ke tabel <code>profiles</code>.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Absensi Karyawan Hari Ini</h3>
+          <div class="table-wrap" style="margin-bottom:24px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Barber</th>
+                  <th>Jam Masuk</th>
+                  <th>Jam Pulang</th>
+                </tr>
+              </thead>
+              <tbody id="own-tabel-absensi"></tbody>
+            </table>
+          </div>
+
+          <h3 style="color:var(--accent); margin-bottom:12px;">Pengajuan Izin & Cuti</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Tanggal & Waktu</th>
+                  <th>Alasan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="own-tabel-izin"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PEMERIKSAAN LAPORAN HARIAN & PENGELUARAN -->
+    <section id="own-laporan" class="tab-panel">
+      <h3 style="color:var(--accent); margin-bottom:12px;">Laporan Harian dari Karyawan</h3>
+      <div class="table-wrap" style="margin-bottom:32px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Barber</th>
+              <th>Pelanggan</th>
+              <th>Omzet</th>
+              <th>Pengeluaran</th>
+              <th>Catatan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="own-tabel-laporan"></tbody>
+        </table>
+      </div>
+
+      <h3 style="color:var(--accent); margin-bottom:12px;">Pemeriksaan Pengeluaran Operasional</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Barber</th>
+              <th>Barang</th>
+              <th>Nominal</th>
+              <th>Bukti Nota</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="own-tabel-pengeluaran"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENGATURAN HARGA & LAYANAN -->
+    <section id="own-layanan" class="tab-panel">
+      <div class="form-row">
+        <form id="form-tambah-layanan" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Tambah Layanan Baru</h3>
+          <div class="form-group">
+            <label>Nama Layanan</label>
+            <input type="text" id="srv-nama" placeholder="Contoh: Creambath" required>
+          </div>
+          <div class="form-group">
+            <label>Harga (Rp) — Isi 0 jika "Menyesuaikan"</label>
+            <input type="number" id="srv-harga" placeholder="25000" required>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Singkat</label>
+            <input type="text" id="srv-ket" placeholder="Deskripsi layanan">
+          </div>
+          <button type="submit" class="btn-primary btn-full">Tambah Layanan</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Daftar Layanan & Harga Aktif</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Layanan</th>
+                  <th>Harga</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="own-tabel-layanan"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PENGATURAN GAJI & PEMBAYARAN -->
+    <section id="own-gaji" class="tab-panel">
+      <div class="form-row">
+        <form id="form-bayar-gaji" class="form-box">
+          <h3 style="color:var(--accent); margin-bottom:14px;">Catat Pembayaran Gaji Karyawan</h3>
+          <div class="form-group">
+            <label>Pilih Karyawan</label>
+            <select id="bayar-barber-id" required></select>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Periode</label>
+            <input type="text" id="bayar-periode" placeholder="Contoh: Gaji Minggu ke-1 Desember" required>
+          </div>
+          <div class="form-group">
+            <label>Nominal Dibayarkan (Rp)</label>
+            <input type="number" id="bayar-nominal" required>
+          </div>
+          <div class="form-group">
+            <label>Catatan</label>
+            <input type="text" id="bayar-catatan" placeholder="Transfer / Tunai">
+          </div>
+          <button type="submit" class="btn-primary btn-full">Simpan Pembayaran Gaji</button>
+        </form>
+
+        <div>
+          <h3 style="color:var(--accent); margin-bottom:12px;">Rekap Pendapatan & Sisa Gaji Karyawan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Barber</th>
+                  <th>Komisi (%)</th>
+                  <th>Total Hak Komisi</th>
+                  <th>Sudah Dibayar</th>
+                  <th>Sisa Belum Dibayar</th>
+                </tr>
+              </thead>
+              <tbody id="own-tabel-rekap-gaji"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PENGELOLAAN BOOKING -->
+    <section id="own-booking" class="tab-panel">
+      <h3 style="color:var(--accent); margin-bottom:12px;">Seluruh Booking Pelanggan</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Pelanggan</th>
+              <th>Layanan</th>
+              <th>Barber</th>
+              <th>Jadwal</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="own-tabel-booking"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 7: ARSIP DOKUMENTASI -->
+    <section id="own-galeri" class="tab-panel">
+      <h3 style="color:var(--accent); margin-bottom:12px;">Moderasi Dokumentasi untuk Galeri Publik</h3>
+      <p style="color:var(--text-muted); margin-bottom:16px;">Klik tombol pada foto untuk menampilkan atau menyembunyikannya dari halaman depan website.</p>
+      <div id="own-grid-galeri" class="grid-cards"></div>
+    </section>
+
+    <!-- TAB 8: PENGATURAN ISI WEBSITE -->
+    <section id="own-website" class="tab-panel">
+      <form id="form-pengaturan-web" class="form-box" style="max-width:650px; margin:0 auto;">
+        <h3 style="color:var(--accent); margin-bottom:14px;">Ubah Informasi Halaman Pelanggan</h3>
+        <div class="form-group">
+          <label>Deskripsi Utama Beranda</label>
+          <textarea id="set-deskripsi" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jam Operasional</label>
+            <input type="text" id="set-jam">
+          </div>
+          <div class="form-group">
+            <label>Nomor WhatsApp Toko</label>
+            <input type="text" id="set-wa">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Alamat Barbershop</label>
+          <input type="text" id="set-alamat">
+        </div>
+        <div class="form-group">
+          <label>Teks Banner Promo (Kosongkan jika tidak ada promo)</label>
+          <input type="text" id="set-promo">
+        </div>
+        <button type="submit" class="btn-primary btn-full">Simpan Perubahan Website</button>
+      </form>
+    </section>
+
+    <!-- TAB 9: PESAN & PENGUMUMAN -->
+    <section id="own-pesan" class="tab-panel">
+      <div class="form-box" style="max-width:750px; margin:0 auto;">
+        <h3 style="color:var(--accent); margin-bottom:12px;">Pesan Internal & Pengumuman Karyawan</h3>
+        <div id="own-chat-container" class="chat-box"></div>
+        <form id="own-form-pesan" style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select id="own-tipe-pesan" style="width:auto;">
+            <option value="pesan">Pesan Biasa</option>
+            <option value="pengumuman">Pengumuman Utama</option>
+          </select>
+          <input type="text" id="own-input-pesan" placeholder="Tulis pesan atau pengumuman..." style="flex:1;" required>
+          <button type="submit" class="btn-primary">Kirim</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/owner.js"></script>
+</body>
+</html>
